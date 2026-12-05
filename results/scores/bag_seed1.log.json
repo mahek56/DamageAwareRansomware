@@ -1,0 +1,30 @@
+{
+ "model": "bag",
+ "seed": 1,
+ "data_dir": "data/processed",
+ "config": {
+  "data_dir": "data/processed",
+  "alphas": [
+   0.05,
+   0.1
+  ],
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "n_cap": 1024,
+  "damage_level": "D1"
+ },
+ "fit_seconds": 16.3,
+ "platform": "macOS-26.7.1-arm64-arm-64bit",
+ "val_loss": 1.0335196819542527,
+ "val_macro_f1_prefix": 0.49566685898249374,
+ "best_epoch": null,
+ "val_score_seconds": 0.43,
+ "val_events": 459712,
+ "val_ms_per_event_offline": 0.0009,
+ "test_score_seconds": 0.44,
+ "test_events": 458651,
+ "test_ms_per_event_offline": 0.001
+}

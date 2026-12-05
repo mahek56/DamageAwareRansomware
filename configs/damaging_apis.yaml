@@ -1,0 +1,20 @@
+status: frozen
+frozen_on: 2026-11-17
+frozen_by: R1 under lead delegation (lead said any decision is fine, recommendations adopted; N_CAP stays 1024)
+level: D1
+unit: distinct files first modified by a successful call, matched case-insensitively on path
+dmg_rule: dmg[i] is the number of files whose first successful modification falls in event i
+success_only: true
+exclude_path_prefix: ['\Device\']
+calls:
+  write:
+    - {api: NtWriteFile, path_arg: HandleName}
+  rename_or_move:
+    - {api: 'MoveFile*', path_arg: ExistingFileName}
+    - {api: NtSetInformationFile, file_information_class: ['10'], path_arg: HandleName}
+  delete:
+    - {api: 'DeleteFile*', path_arg: FileName}
+    - {api: NtDeleteFile, path_arg: FileName}
+    - {api: NtSetInformationFile, file_information_class: ['13', '64'], path_arg: HandleName}
+  copy:
+    - {api: 'CopyFile*', path_arg: NewFileName}

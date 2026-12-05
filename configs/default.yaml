@@ -1,0 +1,5 @@
+data_dir: data/processed        # stub: data/processed_stub; mini real: data/processed_mini
+alphas: [0.05, 0.10]
+seeds: [0, 1, 2, 3, 4]
+n_cap: 1024
+damage_level: D1                # R1 sets D1, D2 or D3 after the audit

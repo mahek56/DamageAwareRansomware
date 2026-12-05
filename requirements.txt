@@ -1,0 +1,13 @@
+numpy
+pandas
+scikit-learn
+torch
+matplotlib
+scipy
+pyyaml
+pytest
+orjson
+
+fastapi
+uvicorn
+httpx

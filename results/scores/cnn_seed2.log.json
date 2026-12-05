@@ -1,0 +1,30 @@
+{
+ "model": "cnn",
+ "seed": 2,
+ "data_dir": "data/processed",
+ "config": {
+  "data_dir": "data/processed",
+  "alphas": [
+   0.05,
+   0.1
+  ],
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "n_cap": 1024,
+  "damage_level": "D1"
+ },
+ "fit_seconds": 250.6,
+ "platform": "macOS-26.7.1-arm64-arm-64bit",
+ "val_loss": 0.9049552660344091,
+ "val_macro_f1_prefix": 0.6105645002533169,
+ "best_epoch": 4,
+ "val_score_seconds": 3.08,
+ "val_events": 459712,
+ "val_ms_per_event_offline": 0.0067,
+ "test_score_seconds": 3.15,
+ "test_events": 458651,
+ "test_ms_per_event_offline": 0.0069
+}

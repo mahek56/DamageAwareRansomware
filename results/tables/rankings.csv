@@ -1,0 +1,13 @@
+alpha,subset,damage_metric,order_by_damage,order_by_median_trace_fraction,discordant_pairs_point,p_any_discordant_bootstrap
+0.05,all,median_damage,bag = gru = cnn = transformer,bag < cnn < gru < transformer,0,0.0
+0.05,all,p90_damage,bag < gru < cnn < transformer,bag < cnn < gru < transformer,1,0.911
+0.05,all,mean_damage,bag < cnn < gru < transformer,bag < cnn < gru < transformer,0,0.852
+0.05,damaging,median_damage,bag = gru = cnn = transformer,cnn < bag < gru < transformer,0,0.006
+0.05,damaging,p90_damage,bag < gru < cnn < transformer,cnn < bag < gru < transformer,2,0.95
+0.05,damaging,mean_damage,bag < cnn < gru < transformer,cnn < bag < gru < transformer,1,0.901
+0.1,all,median_damage,bag = gru = cnn = transformer,bag < cnn < gru < transformer,0,0.0
+0.1,all,p90_damage,bag < gru < cnn < transformer,bag < cnn < gru < transformer,1,0.986
+0.1,all,mean_damage,bag < cnn < gru < transformer,bag < cnn < gru < transformer,0,0.901
+0.1,damaging,median_damage,bag = gru = cnn = transformer,cnn < bag < gru < transformer,0,0.006
+0.1,damaging,p90_damage,bag < gru < cnn < transformer,cnn < bag < gru < transformer,2,0.985
+0.1,damaging,mean_damage,bag < cnn < gru < transformer,cnn < bag < gru < transformer,1,0.931

@@ -1,0 +1,26 @@
+[
+ {
+  "file": "ransomware_caught_early.json",
+  "title": "Ransomware, caught early",
+  "description": "Bag-of-APIs, GRU, CNN, Transformer alert (first at event 8). 25 files are modified in the full trace; the most any alerting detector let through is 0.",
+  "sample_id": "276727bfacdeba0ba864fd6ccecab5fd0f244576dc503d7cf148a4deb90fc136",
+  "split": "test",
+  "label": "ransomware"
+ },
+ {
+  "file": "ransomware_missed_or_late.json",
+  "title": "Ransomware, detectors disagree",
+  "description": "Bag-of-APIs, CNN, Transformer alert (first at event 8); GRU never alerts. 2 files are modified in the full trace; the most any alerting detector let through is 0.",
+  "sample_id": "20d724d8e30e64f74aaab99ab360c896590a8faa06b8d1ac71424660a2e08d3a",
+  "split": "test",
+  "label": "ransomware"
+ },
+ {
+  "file": "rat_flagged_by_one_detector.json",
+  "title": "RAT (not ransomware)",
+  "description": "A remote-access trojan, not ransomware. GRU still raises a ransomware alert at seed 0; Bag-of-APIs, CNN, Transformer stay quiet: any alert here is a false alarm on other malware.",
+  "sample_id": "c6030db29ca90d68093244ee0e1f77e6d0366630913f1fc651f599b16360451d",
+  "split": "test",
+  "label": "rat"
+ }
+]

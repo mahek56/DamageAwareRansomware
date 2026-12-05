@@ -1,0 +1,32 @@
+{
+ "model": "transformer",
+ "seed": 4,
+ "data_dir": "data/processed",
+ "config": {
+  "data_dir": "data/processed",
+  "alphas": [
+   0.05,
+   0.1
+  ],
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "n_cap": 1024,
+  "damage_level": "D1"
+ },
+ "fit_seconds": 917.1,
+ "platform": "macOS-26.7.1-arm64-arm-64bit",
+ "val_loss": 0.9769122986223211,
+ "val_macro_f1_prefix": 0.5936528150328523,
+ "best_epoch": 12,
+ "val_score_seconds": 19.8,
+ "val_events": 459712,
+ "val_ms_per_event_offline": 0.0431,
+ "test_score_seconds": 20.52,
+ "test_events": 458651,
+ "test_ms_per_event_offline": 0.0447
+}
