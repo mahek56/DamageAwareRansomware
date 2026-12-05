@@ -1,0 +1,11 @@
+{
+ "runs": 80,
+ "all_within_budget": true,
+ "all_equivalent_to_strict_gt_on_m_k": true,
+ "runs_with_tau_above_1": 0,
+ "max_test_alert_changes_ge_vs_gt_tau": 0,
+ "runs_where_naive_ge_mk_differs": 39,
+ "runs_where_naive_ge_mk_exceeds_budget": 80,
+ "runs_with_val_ties_at_m_k": 36,
+ "runs_with_any_val_max_eq_1": 0
+}
