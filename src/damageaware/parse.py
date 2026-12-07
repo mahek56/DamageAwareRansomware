@@ -177,3 +177,25 @@ def build_trace(rec, rules, n_cap=1024):
     for e in first.values():
         if e < n_ev: dmg[e] += 1
     return [A[i] for i in m['api'][starts][:n_cap]], dmg, len(first), int(len(starts)), N, len(rec['procs'])
+
+
+def build_lenproc_features(rec, checkpoints, n_cap=1024):
+    import numpy as np
+    m = merge_order(rec)
+    _, starts = collapse_index(m)
+    process_ids = np.asarray([
+        p['process_id'] if isinstance(p['process_id'], int) else -1
+        for p in rec['procs']
+    ], dtype=np.int64)
+    event_process_ids = process_ids[m['proc'][starts[:n_cap]]]
+    prefix_n_procs = np.zeros(n_cap, dtype=np.uint16)
+    seen = set()
+    for i, process_id in enumerate(event_process_ids):
+        seen.add(int(process_id))
+        prefix_n_procs[i] = len(seen)
+    features = np.zeros((len(checkpoints), 2), dtype=np.int32)
+    for i, checkpoint in enumerate(checkpoints):
+        n_events = min(int(checkpoint), len(starts), n_cap)
+        n_procs = int(prefix_n_procs[n_events - 1]) if n_events else 0
+        features[i] = (n_events, n_procs)
+    return features, prefix_n_procs

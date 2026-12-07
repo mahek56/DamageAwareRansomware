@@ -1,0 +1,13 @@
+alpha,subset,damage_metric,order_by_damage,order_by_median_trace_fraction,discordant_pairs_point,p_any_discordant_bootstrap
+0.05,all,median_damage,lenproc,lenproc,0,0.0
+0.05,all,p90_damage,lenproc,lenproc,0,0.0
+0.05,all,mean_damage,lenproc,lenproc,0,0.0
+0.05,damaging,median_damage,lenproc,lenproc,0,0.0
+0.05,damaging,p90_damage,lenproc,lenproc,0,0.0
+0.05,damaging,mean_damage,lenproc,lenproc,0,0.0
+0.1,all,median_damage,lenproc,lenproc,0,0.0
+0.1,all,p90_damage,lenproc,lenproc,0,0.0
+0.1,all,mean_damage,lenproc,lenproc,0,0.0
+0.1,damaging,median_damage,lenproc,lenproc,0,0.0
+0.1,damaging,p90_damage,lenproc,lenproc,0,0.0
+0.1,damaging,mean_damage,lenproc,lenproc,0,0.0

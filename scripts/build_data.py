@@ -3,7 +3,7 @@ from pathlib import Path
 import numpy as np, pandas as pd, yaml
 from damageaware import splits
 from damageaware.contracts import LABELS, N_CAP, default_checkpoints, load_meta, load_trace
-from damageaware.parse import build_trace, extract_compact, load_compact, load_damage_rules, save_compact
+from damageaware.parse import build_lenproc_features, build_trace, extract_compact, load_compact, load_damage_rules, save_compact
 
 
 def read_manifest(path):
@@ -149,7 +149,55 @@ def validate(d):
     return len(meta)
 
 
+def build_lenproc(a):
+    data_dir, compact_dir = Path(a.processed_data_dir), Path(a.interim)
+    meta = load_meta(data_dir)
+    checkpoints = default_checkpoints(N_CAP)
+    saved_checkpoints = json.load(open(data_dir / 'checkpoints.json'))
+    if saved_checkpoints != checkpoints:
+        sys.exit(f'{data_dir} checkpoints differ from the required N_CAP={N_CAP} schedule')
+    if meta.sample_id.duplicated().any():
+        sys.exit(f'{data_dir}/meta.csv contains duplicate sample_id values')
+    if not set(meta.label) <= set(LABELS):
+        sys.exit(f'{data_dir}/meta.csv contains an unsupported label')
+
+    output = Path(a.lenproc_out) / 'lenproc_features.npz'
+    if output.exists():
+        sys.exit(f'refusing to overwrite existing feature file: {output}')
+    sample_ids = np.asarray(meta.sample_id.astype(str).tolist(), dtype=str)
+    features = np.empty((len(meta), len(checkpoints), 2), dtype=np.int32)
+    prefix_n_procs = np.zeros((len(meta), N_CAP), dtype=np.uint16)
+    for i, row in enumerate(meta.itertuples(index=False)):
+        compact_path = compact_dir / str(row.label) / f'{row.sample_id}.json.gz'
+        if not compact_path.is_file():
+            sys.exit(f'missing compact record for {row.sample_id}: {compact_path}')
+        rec = load_compact(compact_path)
+        if rec.get('sample_id') != str(row.sample_id):
+            sys.exit(f'compact record sample_id mismatch: expected {row.sample_id}, got {rec.get("sample_id")}')
+        features[i], prefix_n_procs[i] = build_lenproc_features(rec, checkpoints, N_CAP)
+    expected_events = meta.n_events.to_numpy(dtype=np.int32)
+    if not np.array_equal(features[:, -1, 0], expected_events):
+        mismatch = np.flatnonzero(features[:, -1, 0] != expected_events)
+        examples = [(sample_ids[i], int(features[i, -1, 0]), int(expected_events[i])) for i in mismatch[:5]]
+        sys.exit(f'last-checkpoint event counts differ from meta.csv for {len(mismatch)} traces; examples: {examples}')
+
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with output.open('xb') as f:
+        np.savez_compressed(
+            f,
+            sample_ids=sample_ids,
+            checkpoints=np.asarray(checkpoints, dtype=np.int32),
+            features=features,
+            prefix_n_procs=prefix_n_procs,
+        )
+    print(f'wrote {output}: features={features.shape}, prefix_n_procs={prefix_n_procs.shape}')
+    print(f'verified final-checkpoint n_events for all {len(meta)} traces')
+    return 0
+
+
 def build(a):
+    if a.build_lenproc:
+        return build_lenproc(a)
     rules = load_damage_rules(a.damage_cfg)
     if rules['status'] != 'frozen': sys.exit(f'{a.damage_cfg} is not frozen (D10); refusing to build')
     seed = yaml.safe_load(open(a.config))['seeds'][0]
@@ -217,5 +265,8 @@ if __name__ == '__main__':
     b.add_argument('--mini', type=int, default=50)
     b.add_argument('--damage-cfg', default='configs/damaging_apis.yaml')
     b.add_argument('--config', default='configs/default.yaml')
+    b.add_argument('--build-lenproc', action='store_true')
+    b.add_argument('--processed-data-dir', default='data/processed')
+    b.add_argument('--lenproc-out', default='data/processed_lenproc')
     a = ap.parse_args()
     sys.exit({'extract': extract, 'extract-archive': extract_archive, 'build': build}[a.cmd](a))

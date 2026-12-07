@@ -1,0 +1,34 @@
+{
+ "model": "lenproc",
+ "seed": 0,
+ "data_dir": "data\\processed",
+ "config": {
+  "data_dir": "data/processed",
+  "alphas": [
+   0.05,
+   0.1
+  ],
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "n_cap": 1024,
+  "damage_level": "D1"
+ },
+ "fit_seconds": 46.1,
+ "platform": "Windows-11-10.0.26200-SP0",
+ "val_loss": 1.3972682935083323,
+ "val_macro_f1_prefix": 0.22881907741023172,
+ "best_epoch": null,
+ "selected_C": 0.01,
+ "features_file": "data\\processed_lenproc\\lenproc_features.npz",
+ "val_score_seconds": 0.05,
+ "val_events": 459712,
+ "val_ms_per_event_offline": 0.0001,
+ "test_score_seconds": 0.03,
+ "test_events": 458651,
+ "test_ms_per_event_offline": 0.0001
+}

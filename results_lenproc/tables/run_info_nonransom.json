@@ -1,0 +1,44 @@
+{
+ "run": "2026-12-07 16:55:51",
+ "calibrate_on": "nonransom",
+ "git_commit": "8a1044d519cebd1964023ade1e1da06cfdc8e646",
+ "config": {
+  "data_dir": "data/processed",
+  "alphas": [
+   0.05,
+   0.1
+  ],
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "n_cap": 1024,
+  "damage_level": "D1"
+ },
+ "models": [
+  "lenproc"
+ ],
+ "alphas": [
+  0.05,
+  0.1
+ ],
+ "seeds_used": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "bootstrap": {
+  "draws": 1000,
+  "rng_seed": 0
+ },
+ "data_dir": "data\\processed",
+ "n_test": 482,
+ "n_test_ransomware": 107,
+ "damage_cfg_md5": "27df9f0eef7e03b32b91b0284dc1a44a",
+ "score_files_md5": "af628b94e6889a836fc18b7518f597c2"
+}

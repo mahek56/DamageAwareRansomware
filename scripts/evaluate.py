@@ -2,7 +2,6 @@ import argparse, hashlib, json, subprocess, sys, time
 from pathlib import Path
 import numpy as np, pandas as pd, yaml
 from damageaware.contracts import LABELS, default_checkpoints, load_meta, load_scores
-from damageaware.eval import plots
 from damageaware.eval.core import RANSOM, evaluate_run, load_eval_set
 from damageaware.eval.report import aggregate, rankings
 
@@ -23,6 +22,7 @@ def main():
     ap.add_argument('--data-dir'); ap.add_argument('--models', nargs='+', required=True); ap.add_argument('--alphas', nargs='+', type=float)
     ap.add_argument('--seeds', nargs='+', type=int); ap.add_argument('--scores-dir', default='results/scores'); ap.add_argument('--out-dir', default='results')
     ap.add_argument('--calibrate-on', choices=['benign', 'nonransom'], default='benign'); ap.add_argument('--boot', type=int, default=1000); ap.add_argument('--config', default='configs/default.yaml')
+    ap.add_argument('--no-plots', action='store_true')
     a = ap.parse_args(); cfg = yaml.safe_load(open(a.config)); data_dir = a.data_dir or cfg['data_dir']; alphas = a.alphas or cfg['alphas']
     sd = Path(a.scores_dir); cps = default_checkpoints(cfg['n_cap']); meta = load_meta(data_dir).set_index('sample_id'); runs, fin, ms = {}, {}, {}; sfx = '' if a.calibrate_on == 'benign' else '_nonransom'; ev = None; val_ids = test_ids = None
     seeds = [s for s in (a.seeds or cfg['seeds']) if all((sd / f'{m}_{sp}_seed{s}.npz').exists() for m in a.models for sp in ('val', 'test'))]
@@ -62,8 +62,10 @@ def main():
     json.dump({'run': time.strftime('%Y-%m-%d %H:%M:%S'), 'calibrate_on': a.calibrate_on, 'git_commit': git_commit(), 'config': cfg, 'models': a.models, 'alphas': alphas, 'seeds_used': seeds, 'bootstrap': {'draws': a.boot, 'rng_seed': cfg['seeds'][0]},
                'data_dir': str(data_dir), 'n_test': int(len(y)), 'n_test_ransomware': int((y == RANSOM).sum()), 'damage_cfg_md5': json.load(open(bi)).get('damage_cfg_md5') if bi.exists() else None,
                'score_files_md5': hashlib.md5(b''.join((sd / f'{m}_test_seed{s}.npz').read_bytes() for m in a.models for s in seeds)).hexdigest()}, open(out / f'tables/run_info{sfx}.json', 'w'), indent=1)
-    for al in alphas: plots.damage_cdf(runs, a.models, seeds, al, out / f'figures/damage_cdf_alpha{al}{sfx}.png'); plots.summary(rows, a.models, al, out / f'figures/summary_alpha{al}{sfx}.png')
-    plots.rank_comparison(rows, a.models, alphas, out / f'figures/rank_comparison{sfx}.png'); plots.fpr_check(rows, a.models, alphas, out / f'figures/fpr_check{sfx}.png', 'fpr_benign' if not sfx else 'fpr_nonransom')
+    if not a.no_plots:
+        from damageaware.eval import plots
+        for al in alphas: plots.damage_cdf(runs, a.models, seeds, al, out / f'figures/damage_cdf_alpha{al}{sfx}.png'); plots.summary(rows, a.models, al, out / f'figures/summary_alpha{al}{sfx}.png')
+        plots.rank_comparison(rows, a.models, alphas, out / f'figures/rank_comparison{sfx}.png'); plots.fpr_check(rows, a.models, alphas, out / f'figures/fpr_check{sfx}.png', 'fpr_benign' if not sfx else 'fpr_nonransom')
     t = pd.DataFrame(rows); t = t[(t.subset == 'all') & t.metric.isin(['fpr_benign', 'recall', 'median_damage', 'p90_damage', 'never_caught', 'median_frac'])]
     print(t.pivot_table(index=['alpha', 'model'], columns='metric', values='mean').round(3).to_string()); print(pd.DataFrame(ranks).to_string(index=False))
 
