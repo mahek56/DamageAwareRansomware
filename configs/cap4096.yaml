@@ -1,0 +1,5 @@
+data_dir: data/processed_4096
+alphas: [0.05, 0.10]
+seeds: [0, 1, 2, 3, 4]
+n_cap: 4096
+damage_level: D1

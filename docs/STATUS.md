@@ -109,3 +109,9 @@ Files: src/damageaware/parse.py, src/damageaware/models/lenproc.py, src/damageaw
 Run: See NOTES.md for exact PowerShell commands and runtime versions. Full pytest collection is blocked by missing httpx2; the end-to-end evaluator test also fails when plotting because matplotlib is unavailable. The new LenProc tests pass.
 Open: LenProc has tied validation maxima and weak control performance; see results_lenproc tables and NOTES.md. No commit or push was made, per task request.
 
+### [2026-12-07] B1 configurable event cap and 4,096-event data (user-approved contract change)
+Done: Made the event cap configurable while retaining the default, added the 4,096 cap config and cap-extension build path, and built `data/processed_4096` using `D:\XRan_compact`. The extension retained existing IDs, labels, splits, and vocabulary. Verification found zero first-1,024 token/damage prefix mismatches across 3,214 traces; the generated checkpoint schedule includes 4,096 and contains 140 checkpoints. Detailed commands, versions, measurements, and issues are in `results_4096/NOTES_B1.md`.
+Tests: `tests/test_contracts.py` passed (6 tests). The requested `tests/test_models.py` and `tests/test_eval.py` run had 14 passes and one failure: `test_end_to_end_on_stub_scores` could not import missing `matplotlib`. No model was trained/evaluated on the 4,096 dataset. Existing `data/processed` and `results` were unchanged.
+Open: Pylance reported `make_stub_data` unresolved in the two test files (the tests ran successfully from pytest) and an unused `np` import in `test_contracts.py`. The missing plotting dependency was not installed.
+No commit or push, as requested.
+

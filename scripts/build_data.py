@@ -100,9 +100,10 @@ def extract_archive(a):
     return 0
 
 
-def events_cache(a, rules):
+def events_cache(a, rules, n_cap=N_CAP):
     key = hashlib.md5(Path(a.damage_cfg).read_bytes()).hexdigest()[:8]
-    path = Path(a.interim) / f'_events_{key}.jsonl.gz'
+    suffix = '' if n_cap == N_CAP else f'_n{n_cap}'
+    path = Path(a.interim) / f'_events_{key}{suffix}.jsonl.gz'
     done = {}
     if path.exists():
         with gzip.open(path, 'rt') as f:
@@ -113,7 +114,7 @@ def events_cache(a, rules):
         for cls in LABELS:
             for r in read_manifest(Path(a.interim) / cls / '_manifest.jsonl').values():
                 if r['status'] != 'ok' or (cls, r['id']) in done: continue
-                names, dmg, total, n_full, n_calls, n_procs = build_trace(load_compact(Path(a.interim) / cls / f"{r['id']}.json.gz"), rules, N_CAP)
+                names, dmg, total, n_full, n_calls, n_procs = build_trace(load_compact(Path(a.interim) / cls / f"{r['id']}.json.gz"), rules, n_cap)
                 rec = {'id': r['id'], 'cls': cls, 'names': names, 'dmg': dmg.tolist(), 'total': total, 'n_full': n_full, 'n_calls': n_calls, 'n_procs': n_procs}
                 f.write(json.dumps(rec) + '\n'); done[(cls, r['id'])] = rec; n += 1
                 if n % 500 == 0: print(f'  events {n} {time.time() - t0:.0f}s', flush=True)
@@ -121,7 +122,7 @@ def events_cache(a, rules):
     return sorted(done.values(), key=lambda r: (LABELS.index(r['cls']), r['id']))
 
 
-def write_dataset(out, recs, tokmap, meta, vocab, extra):
+def write_dataset(out, recs, tokmap, meta, vocab, extra, n_cap=N_CAP):
     out = Path(out); (out / 'traces').mkdir(parents=True, exist_ok=True)
     keep = {r['id'] for r in recs}
     for f in (out / 'traces').glob('*.npz'):
@@ -129,30 +130,30 @@ def write_dataset(out, recs, tokmap, meta, vocab, extra):
     for r in recs:
         np.savez(out / 'traces' / f"{r['id']}.npz", tok=np.array([tokmap.get(t, 1) for t in r['names']], np.int32), dmg=np.array(r['dmg'], np.int32))
     meta.to_csv(out / 'meta.csv', index=False); extra.to_csv(out / 'meta_extra.csv', index=False)
-    json.dump(vocab, open(out / 'vocab.json', 'w')); json.dump(default_checkpoints(), open(out / 'checkpoints.json', 'w'))
+    json.dump(vocab, open(out / 'vocab.json', 'w')); json.dump(default_checkpoints(n_cap), open(out / 'checkpoints.json', 'w'))
 
 
-def validate(d):
+def validate(d, n_cap=N_CAP):
     d = Path(d); meta = load_meta(d); vocab = json.load(open(d / 'vocab.json')); V = len(vocab)
     for c in ['sample_id', 'label', 'split', 'split_random', 'cluster_id', 'n_events', 'total_damage_full']: assert c in meta.columns, c
     assert set(meta.label) <= set(LABELS) and set(meta.split) <= {'train', 'val', 'test'} and set(meta.split_random) <= {'train', 'val', 'test'}
     assert (meta.groupby('cluster_id').split.nunique() == 1).all(), 'cluster crosses splits'
-    assert json.load(open(d / 'checkpoints.json')) == default_checkpoints()
+    assert json.load(open(d / 'checkpoints.json')) == default_checkpoints(n_cap)
     assert vocab['<pad>'] == 0 and vocab['<unk>'] == 1 and len(set(vocab.values())) == V
     files = {p.stem for p in (d / 'traces').glob('*.npz')}
     assert files == set(meta.sample_id), f'trace files vs meta mismatch: {len(files)} vs {len(meta)}'
     for _, r in meta.iterrows():
         t = load_trace(d, r.sample_id); n = len(t['tok'])
-        assert t['tok'].shape == t['dmg'].shape and n == r.n_events and 0 < n <= N_CAP, r.sample_id
+        assert t['tok'].shape == t['dmg'].shape and n == r.n_events and 0 < n <= n_cap, r.sample_id
         assert t['tok'].min() >= 1 and t['tok'].max() < V, r.sample_id
         assert t['dmg'].min() >= 0 and t['dmg'].sum() <= r.total_damage_full, r.sample_id
     return len(meta)
 
 
-def build_lenproc(a):
+def build_lenproc(a, n_cap=N_CAP):
     data_dir, compact_dir = Path(a.processed_data_dir), Path(a.interim)
     meta = load_meta(data_dir)
-    checkpoints = default_checkpoints(N_CAP)
+    checkpoints = default_checkpoints(n_cap)
     saved_checkpoints = json.load(open(data_dir / 'checkpoints.json'))
     if saved_checkpoints != checkpoints:
         sys.exit(f'{data_dir} checkpoints differ from the required N_CAP={N_CAP} schedule')
@@ -166,7 +167,7 @@ def build_lenproc(a):
         sys.exit(f'refusing to overwrite existing feature file: {output}')
     sample_ids = np.asarray(meta.sample_id.astype(str).tolist(), dtype=str)
     features = np.empty((len(meta), len(checkpoints), 2), dtype=np.int32)
-    prefix_n_procs = np.zeros((len(meta), N_CAP), dtype=np.uint16)
+    prefix_n_procs = np.zeros((len(meta), n_cap), dtype=np.uint16)
     for i, row in enumerate(meta.itertuples(index=False)):
         compact_path = compact_dir / str(row.label) / f'{row.sample_id}.json.gz'
         if not compact_path.is_file():
@@ -174,7 +175,7 @@ def build_lenproc(a):
         rec = load_compact(compact_path)
         if rec.get('sample_id') != str(row.sample_id):
             sys.exit(f'compact record sample_id mismatch: expected {row.sample_id}, got {rec.get("sample_id")}')
-        features[i], prefix_n_procs[i] = build_lenproc_features(rec, checkpoints, N_CAP)
+        features[i], prefix_n_procs[i] = build_lenproc_features(rec, checkpoints, n_cap)
     expected_events = meta.n_events.to_numpy(dtype=np.int32)
     if not np.array_equal(features[:, -1, 0], expected_events):
         mismatch = np.flatnonzero(features[:, -1, 0] != expected_events)
@@ -195,13 +196,84 @@ def build_lenproc(a):
     return 0
 
 
+def extend_dataset(a, rules, n_cap):
+    source, out = Path(a.processed_data_dir), Path(a.out)
+    if source.resolve() == out.resolve():
+        sys.exit('source and output data directories must differ')
+    if out.exists():
+        sys.exit(f'refusing to overwrite existing output directory: {out}')
+    if rules['status'] != 'frozen':
+        sys.exit(f'{a.damage_cfg} is not frozen (D10); refusing to build')
+
+    source_meta = load_meta(source)
+    source_checkpoints = json.load(open(source / 'checkpoints.json'))
+    if source_checkpoints != default_checkpoints(N_CAP):
+        sys.exit(f'{source} must use the original N_CAP={N_CAP} checkpoint schedule')
+    if source_meta.sample_id.duplicated().any():
+        sys.exit(f'{source}/meta.csv contains duplicate sample_id values')
+    if not set(source_meta.label) <= set(LABELS):
+        sys.exit(f'{source}/meta.csv contains an unsupported label')
+    vocab = json.load(open(source / 'vocab.json'))
+    if vocab.get('<pad>') != 0 or vocab.get('<unk>') != 1:
+        sys.exit(f'{source}/vocab.json does not satisfy the existing vocabulary contract')
+
+    recs, extra_rows = [], []
+    for row in source_meta.itertuples(index=False):
+        compact_path = Path(a.interim) / str(row.label) / f'{row.sample_id}.json.gz'
+        if not compact_path.is_file():
+            sys.exit(f'missing compact record for {row.sample_id}: {compact_path}')
+        rec = load_compact(compact_path)
+        if rec.get('sample_id') != str(row.sample_id):
+            sys.exit(f'compact record sample_id mismatch for {row.sample_id}')
+        names, dmg, total, n_full, n_calls, n_procs = build_trace(rec, rules, n_cap)
+        if total != int(row.total_damage_full):
+            sys.exit(f'full-trace damage changed for {row.sample_id}: source={row.total_damage_full}, rebuilt={total}')
+        recs.append({
+            'id': str(row.sample_id), 'cls': str(row.label), 'names': names,
+            'dmg': dmg.tolist(), 'total': total, 'n_full': n_full,
+        })
+        extra_rows.append({
+            'sample_id': str(row.sample_id), 'n_calls': n_calls,
+            'n_procs': n_procs, 'n_events_full': n_full,
+        })
+
+    meta = source_meta.copy()
+    meta['n_events'] = [len(rec['names']) for rec in recs]
+    extra = pd.DataFrame(extra_rows)
+    write_dataset(out, recs, vocab, meta, vocab, extra, n_cap)
+    n = validate(out, n_cap)
+    info = {
+        'built': time.strftime('%Y-%m-%d %H:%M:%S'),
+        'git_commit': subprocess.run(['git', 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip() or None,
+        'damage_cfg': a.damage_cfg,
+        'damage_cfg_md5': hashlib.md5(Path(a.damage_cfg).read_bytes()).hexdigest(),
+        'level': rules['level'],
+        'n_cap': n_cap,
+        'source_data_dir': str(source),
+        'samples': n,
+        'vocab_size': len(vocab),
+    }
+    json.dump(info, open(out / 'build_info.json', 'w'), indent=1)
+    print(f'built {n} cap-extended samples in {out}; n_cap={n_cap}; vocab {len(vocab)}')
+    print('sample IDs, labels, splits, and source vocabulary were copied without recomputing splits or vocabulary')
+    return 0
+
+
 def build(a):
+    config = yaml.safe_load(open(a.config))
+    n_cap = int(config.get('n_cap', N_CAP))
+    if n_cap <= 0:
+        sys.exit(f'invalid n_cap in {a.config}: {n_cap}')
     if a.build_lenproc:
-        return build_lenproc(a)
+        if a.extend_cap:
+            sys.exit('--build-lenproc and --extend-cap cannot be used together')
+        return build_lenproc(a, n_cap)
     rules = load_damage_rules(a.damage_cfg)
+    if a.extend_cap:
+        return extend_dataset(a, rules, n_cap)
     if rules['status'] != 'frozen': sys.exit(f'{a.damage_cfg} is not frozen (D10); refusing to build')
-    seed = yaml.safe_load(open(a.config))['seeds'][0]
-    recs = events_cache(a, rules)
+    seed = config['seeds'][0]
+    recs = events_cache(a, rules, n_cap)
     groups = {}
     for i, r in enumerate(recs): groups.setdefault(hashlib.md5(','.join(r['names']).encode()).hexdigest(), []).append(i)
     keep, conflict, dup = [], 0, 0
@@ -218,10 +290,10 @@ def build(a):
     meta = pd.DataFrame({'sample_id': [r['id'] for r in recs], 'label': labels, 'split': sp, 'split_random': rsp, 'cluster_id': cl,
                          'n_events': [len(r['names']) for r in recs], 'total_damage_full': [r['total'] for r in recs]})
     extra = pd.DataFrame({'sample_id': meta.sample_id, 'n_calls': [r['n_calls'] for r in recs], 'n_procs': [r['n_procs'] for r in recs], 'n_events_full': [r['n_full'] for r in recs]})
-    write_dataset(a.out, recs, vocab, meta, vocab, extra)
-    n = validate(a.out)
+    write_dataset(a.out, recs, vocab, meta, vocab, extra, n_cap)
+    n = validate(a.out, n_cap)
     info = {'built': time.strftime('%Y-%m-%d %H:%M:%S'), 'git_commit': None, 'seed': seed, 'damage_cfg': a.damage_cfg, 'damage_cfg_md5': hashlib.md5(Path(a.damage_cfg).read_bytes()).hexdigest(),
-            'level': rules['level'], 'n_cap': N_CAP, 'dropped_exact_duplicates': dup, 'dropped_label_conflicts': conflict, 'samples': n, 'vocab_size': len(vocab)}
+            'level': rules['level'], 'n_cap': n_cap, 'dropped_exact_duplicates': dup, 'dropped_label_conflicts': conflict, 'samples': n, 'vocab_size': len(vocab)}
     json.dump(info, open(Path(a.out) / 'build_info.json', 'w'), indent=1)
     print(f'built {n} samples in {a.out} (dropped {dup} exact duplicates, {conflict} conflicting); vocab {len(vocab)}; clusters {len(set(cl.tolist()))}')
     print(pd.crosstab(meta.label, meta.split).to_string()); print('random split:'); print(pd.crosstab(meta.label, meta.split_random).to_string())
@@ -237,7 +309,7 @@ def build(a):
                 pick += g[:k]
         pick = sorted(set(pick)); sub = [recs[i] for i in pick]
         mm, ee = meta.iloc[pick].reset_index(drop=True), extra.iloc[pick].reset_index(drop=True)
-        write_dataset(a.mini_out, sub, vocab, mm, vocab, ee); validate(a.mini_out)
+        write_dataset(a.mini_out, sub, vocab, mm, vocab, ee, n_cap); validate(a.mini_out, n_cap)
         print(f'mini dataset: {len(sub)} traces in {a.mini_out}'); print(pd.crosstab(mm.label, mm.split).to_string())
     return 0
 
@@ -268,5 +340,6 @@ if __name__ == '__main__':
     b.add_argument('--build-lenproc', action='store_true')
     b.add_argument('--processed-data-dir', default='data/processed')
     b.add_argument('--lenproc-out', default='data/processed_lenproc')
+    b.add_argument('--extend-cap', action='store_true')
     a = ap.parse_args()
     sys.exit({'extract': extract, 'extract-archive': extract_archive, 'build': build}[a.cmd](a))

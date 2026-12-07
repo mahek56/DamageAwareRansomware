@@ -6,7 +6,7 @@ from damageaware.contracts import default_checkpoints, load_meta, load_trace
 from damageaware.models.bag import Bag
 from damageaware.models.cnn import CNN
 from damageaware.models.gru import GRU
-from damageaware.models.transformer import Transformer
+from damageaware.models.transformer import Net, Transformer
 
 
 @pytest.fixture(scope='module')
@@ -39,6 +39,10 @@ def test_cnn_fast_scoring_matches_naive(d):
         assert np.allclose(det.score_prefixes(tok, cps), det.score_prefixes_naive(tok, cps), atol=1e-5)
     short = load_trace(d, split_ids(d, 'test', 1)[0])['tok'][:11]
     assert np.allclose(det.score_prefixes(short, cps), det.score_prefixes_naive(short, cps), atol=1e-5)
+
+
+def test_transformer_position_embedding_uses_configured_cap():
+    assert Net(V=8, maxlen=4096).pos.num_embeddings == 4096
 
 
 @pytest.mark.parametrize('det', [Bag(per_trace=4), GRU(epochs=1), CNN(epochs=1), Transformer(epochs=1)], ids=['bag', 'gru', 'cnn', 'transformer'])

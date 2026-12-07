@@ -3,7 +3,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import log_loss
 from sklearn.preprocessing import StandardScaler
 from damageaware.models.base import Detector
-from damageaware.models.common import RANSOM, load_set, macro_f1, sample_cuts, val_cuts, vocab_size
+from damageaware.models.common import RANSOM, data_n_cap, load_set, macro_f1, sample_cuts, val_cuts, vocab_size
 
 
 class Bag(Detector):
@@ -22,10 +22,10 @@ class Bag(Detector):
         return np.vstack(X), np.array(Y)
 
     def fit(self, train_ids, val_ids, data_dir, seed):
-        rng = np.random.default_rng(seed); self.V = vocab_size(data_dir)
+        rng = np.random.default_rng(seed); self.V = vocab_size(data_dir); self.n_cap = data_n_cap(data_dir)
         tr, ytr = load_set(data_dir, train_ids); va, yva = load_set(data_dir, val_ids)
         X, y = self._rows(tr, ytr, lambda n: sample_cuts(n, self.per_trace, rng))
-        Xv, yv = self._rows(va, yva, val_cuts)
+        Xv, yv = self._rows(va, yva, lambda n: val_cuts(n, self.n_cap))
         self.scaler = StandardScaler().fit(X); Xs, Xvs = self.scaler.transform(X), self.scaler.transform(Xv)
         best = None
         for C in self.cs:

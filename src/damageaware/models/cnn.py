@@ -3,7 +3,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from damageaware.models.base import Detector
-from damageaware.models.common import RANSOM, BestKeeper, class_weights, load_set, macro_f1, sample_cuts, seed_all, val_cuts, vocab_size
+from damageaware.models.common import RANSOM, BestKeeper, class_weights, data_n_cap, load_set, macro_f1, sample_cuts, seed_all, val_cuts, vocab_size
 
 
 class Net(nn.Module):
@@ -32,7 +32,7 @@ class CNN(Detector):
     def __init__(self, epochs=20, patience=4, batch=64, lr=2e-3, cuts=4, **_): self.epochs, self.patience, self.batch, self.lr, self.k = epochs, patience, batch, lr, cuts
 
     def _val(self, toks, y, w):
-        self.net.eval(); S = sorted(((i, c) for i, t in enumerate(toks) for c in val_cuts(len(t))), key=lambda ic: ic[1]); num = den = 0.0; preds, ys = [], []
+        self.net.eval(); S = sorted(((i, c) for i, t in enumerate(toks) for c in val_cuts(len(t), self.n_cap)), key=lambda ic: ic[1]); num = den = 0.0; preds, ys = [], []
         with torch.no_grad():
             for s in range(0, len(S), 128):
                 part = S[s:s + 128]; x, ln = batch_prefix([toks[i] for i, _ in part], [c for _, c in part]); lg = self.net(x, ln)
@@ -41,7 +41,7 @@ class CNN(Detector):
         return num / den, macro_f1(np.array(ys), np.array(preds))
 
     def fit(self, train_ids, val_ids, data_dir, seed):
-        seed_all(seed); rng = np.random.default_rng(seed)
+        seed_all(seed); rng = np.random.default_rng(seed); self.n_cap = data_n_cap(data_dir)
         tr, ytr = load_set(data_dir, train_ids); va, yva = load_set(data_dir, val_ids)
         self.V = vocab_size(data_dir); self.net = Net(self.V); w = torch.tensor(class_weights(ytr), dtype=torch.float32)
         opt = torch.optim.AdamW(self.net.parameters(), lr=self.lr, weight_decay=1e-4); keep = BestKeeper(self.patience); self.history = []

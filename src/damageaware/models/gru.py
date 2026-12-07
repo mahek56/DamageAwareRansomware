@@ -3,7 +3,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from damageaware.models.base import Detector
-from damageaware.models.common import RANSOM, BestKeeper, class_weights, load_set, macro_f1, sample_cuts, seed_all, val_cuts, vocab_size
+from damageaware.models.common import RANSOM, BestKeeper, class_weights, data_n_cap, load_set, macro_f1, sample_cuts, seed_all, val_cuts, vocab_size
 
 
 class Net(nn.Module):
@@ -35,13 +35,13 @@ class GRU(Detector):
             for s in range(0, len(order), 64):
                 idx = order[s:s + 64]; lg = self.net(pad([toks[i] for i in idx]))
                 for b, i in enumerate(idx):
-                    cs = val_cuts(len(toks[i])); l = lg[b, [c - 1 for c in cs]]; yy = int(y[i])
+                    cs = val_cuts(len(toks[i]), self.n_cap); l = lg[b, [c - 1 for c in cs]]; yy = int(y[i])
                     num += w[yy].item() * F.cross_entropy(l, torch.full((len(cs),), yy), reduction='sum').item(); den += w[yy].item() * len(cs)
                     preds += l.argmax(1).tolist(); ys += [yy] * len(cs)
         return num / den, macro_f1(np.array(ys), np.array(preds))
 
     def fit(self, train_ids, val_ids, data_dir, seed):
-        seed_all(seed); rng = np.random.default_rng(seed)
+        seed_all(seed); rng = np.random.default_rng(seed); self.n_cap = data_n_cap(data_dir)
         tr, ytr = load_set(data_dir, train_ids); va, yva = load_set(data_dir, val_ids)
         self.V = vocab_size(data_dir); self.net = Net(self.V); w = torch.tensor(class_weights(ytr), dtype=torch.float32)
         opt = torch.optim.AdamW(self.net.parameters(), lr=self.lr, weight_decay=1e-4); keep = BestKeeper(self.patience); self.history = []

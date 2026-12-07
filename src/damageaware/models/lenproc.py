@@ -3,7 +3,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import log_loss
 from sklearn.preprocessing import StandardScaler
 from damageaware.models.base import Detector
-from damageaware.models.common import RANSOM, load_set, macro_f1, sample_cuts, val_cuts
+from damageaware.models.common import RANSOM, data_n_cap, load_set, macro_f1, sample_cuts, val_cuts
 
 
 def load_feature_file(path):
@@ -47,6 +47,9 @@ class LenProc(Detector):
         if self.features_file is None:
             raise ValueError('features_file is required for LenProc.fit')
         sample_ids, self.checkpoints, features, prefix_n_procs = load_feature_file(self.features_file)
+        self.n_cap = data_n_cap(data_dir)
+        if int(self.checkpoints[-1]) != self.n_cap:
+            raise ValueError(f'LenProc feature cap {int(self.checkpoints[-1])} differs from data cap {self.n_cap}')
         index = {sid: i for i, sid in enumerate(sample_ids)}
         missing = sorted((set(train_ids) | set(val_ids)) - set(index))
         if missing:
@@ -59,7 +62,8 @@ class LenProc(Detector):
             lambda n: sample_cuts(n, self.per_trace, rng),
         )
         Xv, yv = self._rows(
-            val_ids, yv, index, features, prefix_n_procs, val_cuts,
+            val_ids, yv, index, features, prefix_n_procs,
+            lambda n: val_cuts(n, self.n_cap),
         )
         self.scaler = StandardScaler().fit(np.log1p(X))
         Xs, Xvs = self.scaler.transform(np.log1p(X)), self.scaler.transform(np.log1p(Xv))
