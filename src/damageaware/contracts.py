@@ -3,8 +3,11 @@ import json
 from pathlib import Path
 import numpy as np, pandas as pd
 LABELS = ['benign', 'ransomware', 'rat', 'spyware']
-N_CAP, PAD, UNK = 1024, 0, 1
-def default_checkpoints(n_cap=N_CAP):
+DEFAULT_N_CAP = 1024
+N_CAP, PAD, UNK = DEFAULT_N_CAP, 0, 1
+
+
+def default_checkpoints(n_cap=DEFAULT_N_CAP):
     return list(range(8, 129, 8)) + list(range(160, n_cap + 1, 32))
 def load_meta(d): return pd.read_csv(Path(d) / 'meta.csv')
 def load_trace(d, sid):

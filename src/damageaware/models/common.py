@@ -1,10 +1,28 @@
 import copy, json, random
 from pathlib import Path
 import numpy as np
-from damageaware.contracts import LABELS, load_meta, load_trace
+from damageaware.contracts import DEFAULT_N_CAP, LABELS, load_meta, load_trace
 
 RANSOM = LABELS.index('ransomware')
-VAL_CUTS = (16, 64, 256, 1024)
+VAL_CUTS = (16, 64, 256)
+
+
+def data_n_cap(data_dir):
+    p = Path(data_dir)
+    info_path = p / 'build_info.json'
+    if info_path.exists():
+        with open(info_path) as f:
+            info = json.load(f)
+        if 'n_cap' in info:
+            n_cap = int(info['n_cap'])
+            if n_cap > 0:
+                return n_cap
+            raise ValueError(f'{info_path} has invalid n_cap: {n_cap}')
+    with open(p / 'checkpoints.json') as f:
+        checkpoints = json.load(f)
+    if not checkpoints or int(checkpoints[-1]) <= 0:
+        raise ValueError(f'{p}/checkpoints.json has no valid final checkpoint')
+    return int(checkpoints[-1])
 
 
 def seed_all(seed):
@@ -32,7 +50,8 @@ def sample_cuts(n, k, rng, lo=8):
     return np.clip(np.exp(rng.uniform(np.log(lo), np.log(max(n, lo)), size=k)).round().astype(int), lo, n)
 
 
-def val_cuts(n): return sorted({min(c, n) for c in VAL_CUTS})
+def val_cuts(n, n_cap=DEFAULT_N_CAP):
+    return sorted({min(c, n) for c in (*VAL_CUTS, n_cap)})
 
 
 def macro_f1(y, p):
