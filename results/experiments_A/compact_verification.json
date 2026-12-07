@@ -1,0 +1,100 @@
+{
+  "passed": true,
+  "python_utf8_mode": 1,
+  "processed_sample_ids": 3214,
+  "compact_record_count": 3260,
+  "compact_records_by_class": {
+    "benign": 919,
+    "ransomware": 733,
+    "rat": 816,
+    "spyware": 792
+  },
+  "manifest_status_counts_by_class": {
+    "benign": {
+      "ok": 919
+    },
+    "ransomware": {
+      "ok": 733
+    },
+    "rat": {
+      "ok": 816
+    },
+    "spyware": {
+      "ok": 792
+    }
+  },
+  "missing_compact_ids": 0,
+  "token_array_mismatch_ids": 0,
+  "damage_array_mismatch_ids": 0,
+  "full_damage_mismatch_ids": 0,
+  "capped_event_count_mismatch_ids": 0,
+  "mismatch_examples": [],
+  "compact_only_records": {
+    "total": 46,
+    "by_class": {
+      "benign": 0,
+      "ransomware": 18,
+      "rat": 28,
+      "spyware": 0
+    },
+    "sample_ids": [
+      "1991cf4a8b3e143f6c776ad486eaa5f0142e4cc451fed6e9da361557f6cb7b16",
+      "62ae5ad22213d2adaf0e7cf1ce23ff47b996f60065244b63f361a22daed2bdda",
+      "691fdcdf828b65c056782b14d1926fad490a6ed8c7c98c5b3578949be19b4948",
+      "7124f6f197e503f77b3bbb136391b12d79a0e248e697506184aaf19b2df8eb7e",
+      "72f0981f18b969db2781e874d249d8003c07f99786e217f84cf54a148de259cc",
+      "8575dcf7c67612b4d1fc1315bb19318f06bb5abdc6341890e251eb303e386db7",
+      "8bddecbe432271285be01a38fd30f146180466cc2b5e84aff92089d412aefaea",
+      "91d1851a7dfd2133102df6f58b34823726796744e62f61e4181b977026b19d6b",
+      "985c20ab57daa2d8135833f83bb48aebbaee96082dabed5e78329b9fe0b902d7",
+      "992dad791a523f2c0a0b5a74c08e5573905f301d8891db0ed6e885face9ef0e2",
+      "9c3942cc35345c4ffffdff580e450f86626d89871c853834c2b126afb023ccda",
+      "a3ea2c531278faee7c468c005f8bb81acf6bbde82e3afa6d421d8f29d951de9c",
+      "aba1639c22467782c13a6dbe25c7b79e75b40ab440b7b54454ae9bc54dd6ae51",
+      "b51ec4fec1b43ce51c5f6ed8c3b276c433626cfd930fff3ca9bcadfa9000f87e",
+      "b67b70028070fdde4beb0e0f0a45c29201b119c8b126fd7dccdf9f8629eabdc7",
+      "bf550e571ef0bf5b24387f59769ba89e05c0b5ad42e23f01f0bae341517c6e73",
+      "c00c36358caf5c06ae1e15c85fd3eb680b3e668d02fdff60979c8cfd0c68d0ad",
+      "c4c49d2da33892fc0fb8d961a5d504b9f458206e0366132c8a0d017d6e8767ff",
+      "c8ff44d83e4e95fe4b651a3b2c12aea8e3082688615fdf865f0a01de484910d0",
+      "cf1f60b1391cd05c9f4834206ee260aab02ee48de1027ea49ba02aa6e47d1075",
+      "d0dd0f7658b938f9a3036ce308f5018ae0cf3bc516aaf3c18b947afee136c043",
+      "d53fb8bec2cc733bce403eea8d1867df4dbe60f4264eefca003d758ab745a4c1",
+      "d5e120d91dad6d0e4f7cb01c667f12fe1d694119be8daddb05a3425bd6d99137",
+      "d607b4eddf572f2fec9793349518180df59d795f58fce6223e8183ebf45b7e6c",
+      "da3a59fdb9f1414f6d726429c609ea5b6377c9d96d22ffb13f75352eec6be3a4",
+      "dc4bb89a5e91280cb1fcf1d87f8616fe3cc283159c8babb240b437d2e1e5a309",
+      "dd34bb9b403e1daaf35ad243d4e6bd73b30c6b82d6026e8e69ccf66f521882df",
+      "dec9918265c77439780f448c5b6b06d8919ad2b7a23d714c25ab08a494df5340",
+      "dedc15a14da607a8c993e869ab600a5be154e1853c45e0493727244e627cb2a9",
+      "e4449e78ffef7f62c6a66b97b97f6d3010fa0a29d12da76c33dac561472fd89f",
+      "e9839a31cca5038608b57f6e13e75f43aa845a2f892c917a77b3c4f0bcc35c7e",
+      "ede914d1d1c128dd80e5c4cd718df12f17b4d3e5fdc7ab060e36e310d66d061c",
+      "ef328edd2d4d563795b868ef451eaa0727bc876990b50efc7129365f0459acd4",
+      "ef7b3e671164a0fa42ab739d54c3944692653242df4f306afa23a30a4051daff",
+      "f1ca484ee483d8e3bf9b4068d3f374ba5f87647f0fe816ec33761468ef1b63e4",
+      "f4e2bab6cb056c8e644e4b8d4dac7cbf2b972d763f396a475e9fb539438de839",
+      "f60de73720434f0a8a96dea4e1126ff7f726da511fb5befa4166bbdfd11bca56",
+      "f67dd838b2a5fbb4739bd30ca721240f99f2f66e49c352aa600f2d443004c787",
+      "f6df711bd275c98abde917437b5624867e464e4bc055538cb3f4b2022e7cae42",
+      "f71eb13cee017420a630eeaef421c2df8b6b3ab7e164e5bfd57907f182c7c1bd",
+      "f8c167b21aee1463e27c64716943d01fff95b391775a9cb5ef15a8ceebc27ebb",
+      "fb0e74083dfd59d78460696bfbefc7ca9c66c741c45dbbd36495badafedf6540",
+      "fba5ceee28251849d9109dc3d0a84207f71983d378786b1c0f0f4b5d38371e33",
+      "fc446852c9ce22ac0332660ebb47fe07d3673680a780bd4a7a83260698873954",
+      "fe1ed687a9af87a139eafae4e9d501e4f32ef965d98398503e18d503af8db816",
+      "febd86302b334475fb190bb39f59d8466df092d49373f4ef18a889d10a579230"
+    ]
+  },
+  "original_build_exact_duplicates_dropped": 46,
+  "original_build_label_conflicts_dropped": 0,
+  "compact_only_exact_duplicate_match": true,
+  "compact_only_not_exact_duplicate_ids": [],
+  "duplicate_ids_not_compact_only": [],
+  "exact_duplicate_label_conflict_ids": [],
+  "elapsed_seconds": 173.45,
+  "sources": {
+    "compact_root": "D:\\XRan_compact",
+    "processed_root": "D:\\DamageAwareRansomware\\data\\processed"
+  }
+}

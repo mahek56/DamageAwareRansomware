@@ -1,0 +1,5 @@
+split,n_ransomware,token_sequence_changed,damage_array_changed,full_total_damage_changed
+train,501,56,12,0
+val,107,4,1,0
+test,107,26,0,0
+all,715,86,13,0
